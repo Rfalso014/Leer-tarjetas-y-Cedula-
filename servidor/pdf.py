@@ -1,4 +1,7 @@
-"""The PDF of each record: photo(s) of the document, its data and the SIM card's data, on one A4 sheet."""
+"""El PDF de cada registro, en 3 hojas A4 con las fotos lo más grandes posible:
+  1. el documento (cédula o pasaporte): sus fotos y debajo sus datos;
+  2. la foto de la tarjeta SIM, ocupando la hoja;
+  3. los datos de la SIM (ICCID, PIN, PUK) y las notas."""
 
 from __future__ import annotations
 
@@ -33,17 +36,23 @@ NOMBRE_LADO = {"frente": "Frente", "reverso": "Reverso", "pagina": "Página de d
 class Hoja:
     def __init__(self) -> None:
         self.doc = pymupdf.open()
-        self.pagina = self.doc.new_page(width=ANCHO, height=ALTO)
         self.fuentes = {}
         for nombre, ruta in FUENTES.items():
             if ruta.exists():
-                self.pagina.insert_font(fontname=nombre, fontfile=str(ruta))
                 self.fuentes[nombre] = pymupdf.Font(fontfile=str(ruta))
         if len(self.fuentes) < 2:   # sin Arial: las fuentes que trae el PDF
             self.fuentes = {"normal": pymupdf.Font("helv"), "negrita": pymupdf.Font("hebo")}
             self.nombres = {"normal": "helv", "negrita": "hebo"}
         else:
             self.nombres = {"normal": "normal", "negrita": "negrita"}
+        self.nueva()
+
+    def nueva(self) -> None:
+        """Empieza una hoja nueva (lo que se dibuja después va en ella)."""
+        self.pagina = self.doc.new_page(width=ANCHO, height=ALTO)
+        if self.nombres["normal"] == "normal":
+            for nombre, ruta in FUENTES.items():
+                self.pagina.insert_font(fontname=nombre, fontfile=str(ruta))
 
     def texto(self, x: float, y: float, t: str, tam: float = 10, negrita: bool = False, color=(0, 0, 0),
               ancho_max: float | None = None) -> None:
@@ -76,27 +85,44 @@ class Hoja:
             y += alto
         return y
 
-    def fotos(self, y: float, fotos: list[tuple[str, Path]], alto_max: float, x0: float = MARGEN,
-              ancho_total: float = ANCHO - 2 * MARGEN) -> float:
-        """Las fotos en fila, del mismo alto, sin pasarse del ancho. Devuelve la y de debajo."""
+    def fotos_grandes(self, y: float, fotos: list[tuple[str, Path]], y_max: float) -> float:
+        """Las fotos una debajo de otra, cada una lo más grande que quepa (a lo ancho de la hoja o hasta
+        llenar el alto que hay), centradas. Devuelve la y de debajo."""
         if not fotos:
             return y
-        imagenes = [_reducida(ruta) for _, ruta in fotos]
-        medidas = [ancho / alto for _, ancho, alto in imagenes]
-        hueco = 10
-        alto = min(alto_max, (ancho_total - hueco * (len(fotos) - 1)) / sum(medidas))
-        x = x0
-        for (nombre, _), (datos, _, _), prop in zip(fotos, imagenes, medidas):
-            rect = pymupdf.Rect(x, y, x + alto * prop, y + alto)
+        imagenes = [_reducida(ruta, 2000) for _, ruta in fotos]
+        ancho_total = ANCHO - 2 * MARGEN
+        pie, hueco = 14, 12
+        alto_cada = (y_max - y - (pie + hueco) * len(fotos)) / len(fotos)
+        for (nombre, _), (datos, w, h) in zip(fotos, imagenes):
+            prop = w / h
+            alto = min(alto_cada, ancho_total / prop)
+            ancho = alto * prop
+            x = MARGEN + (ancho_total - ancho) / 2
+            rect = pymupdf.Rect(x, y, x + ancho, y + alto)
             self.pagina.insert_image(rect, stream=datos)
             self.pagina.draw_rect(rect, color=LINEA, width=0.5)
-            self.texto(x, y + alto + 11, nombre, 8, color=GRIS)
-            x += alto * prop + hueco
-        return y + alto + 18
+            self.texto(x, y + alto + 11, nombre, 8.5, color=GRIS)
+            y += alto + pie + hueco
+        return y
+
+    def cabecera(self, titulo: str, subtitulo: str, fecha: str, nombre: str) -> float:
+        p = self.pagina
+        p.draw_rect(pymupdf.Rect(0, 0, ANCHO, 74), color=None, fill=AZUL)
+        self.texto(MARGEN, 37, titulo, 19, True, (1, 1, 1))
+        self.texto(MARGEN, 57, subtitulo, 10.5, color=(0.85, 0.9, 0.97))
+        self.texto(ANCHO - MARGEN - self.largo(fecha, 10.5), 37, fecha, 10.5, color=(1, 1, 1))
+        if nombre:
+            self.texto(ANCHO - MARGEN - min(self.largo(nombre, 10.5, True), 260), 57, nombre, 10.5, True, (1, 1, 1),
+                       ancho_max=260)
+        return 92
+
+    def pie(self, t: str) -> None:
+        self.texto(MARGEN, ALTO - 24, t, 7.5, color=GRIS, ancho_max=ANCHO - 2 * MARGEN)
 
 
 def _reducida(ruta: Path, lado_max: int = 1400) -> tuple[bytes, int, int]:
-    """La foto en JPEG de como mucho 1400 px (de sobra para imprimir a ese tamaño)."""
+    """La foto en JPEG de como mucho 1400 px (2000 para las fotos a hoja entera)."""
     from PIL import Image
     with Image.open(ruta) as im:
         im = im.convert("RGB")
@@ -118,45 +144,40 @@ def crear(destino: Path, datos: dict[str, Any], carpeta: Path, archivo: str = ""
     finales: dict[str, str] = datos["datos"]
     dudosos = set(datos.get("dudosos_sin_corregir") or {})
     h = Hoja()
-    p = h.pagina
-
-    # cabecera
-    p.draw_rect(pymupdf.Rect(0, 0, ANCHO, 74), color=None, fill=AZUL)
-    h.texto(MARGEN, 37, "Registro de cliente", 19, True, (1, 1, 1))
-    h.texto(MARGEN, 57, f"{datos.get('tipo_nombre', '')}  +  Tarjeta SIM", 10.5, color=(0.85, 0.9, 0.97))
     f = datos["fecha_registro"]
     fecha = f"{fecha_legible(f[:10])}  {f[11:16]}"
-    h.texto(ANCHO - MARGEN - h.largo(fecha, 10.5), 37, fecha, 10.5, color=(1, 1, 1))
     nombre = finales.get("nombre_completo") or " ".join(x for x in (finales.get("nombres"), finales.get("apellidos")) if x)
-    if nombre:
-        h.texto(ANCHO - MARGEN - min(h.largo(nombre, 10.5, True), 260), 57, nombre, 10.5, True, (1, 1, 1), ancho_max=260)
-    y = 92
+    tipo_nombre = datos.get("tipo_nombre", "") or "Documento"
+    pie = f"Generado por el Escáner de documentos · {archivo or destino.stem}"
+    fin_fotos = ALTO - 46                     # hasta dónde pueden llegar las fotos (debajo va el pie)
 
-    # documento: fotos y datos
-    y = h.titulo(y, "Documento de identidad")
-    fotos = [(NOMBRE_LADO[l], carpeta / f"{l}.jpg") for l in ("frente", "pagina", "reverso") if (carpeta / f"{l}.jpg").exists()]
-    y = h.fotos(y, fotos, 175)
+    # ---- hoja 1: el documento, sus fotos en grande y debajo los datos
+    y = h.cabecera("Registro de cliente", f"{tipo_nombre}  +  Tarjeta SIM", fecha, nombre)
+    y = h.titulo(y, f"Documento de identidad · {tipo_nombre}")
     filas = [(t, _valor(k, finales[k]), k in dudosos) for k, t in ETIQUETAS if finales.get(k)]
     if datos.get("tipo") != "cedula_antigua":
         filas = [fila for fila in filas if fila[0] != "Nombre completo"]
-    y = h.filas(y, filas) + 18
+    fotos = [(NOMBRE_LADO[l], carpeta / f"{l}.jpg") for l in ("frente", "pagina", "reverso") if (carpeta / f"{l}.jpg").exists()]
+    y = h.fotos_grandes(y, fotos, fin_fotos - 18 * len(filas) - 8)
+    h.filas(y, filas)
+    h.pie(f"Hoja 1 de 3 · {pie}")
 
-    # SIM: datos a la izquierda, foto a la derecha
-    y = h.titulo(y, "Tarjeta SIM")
+    # ---- hoja 2: la foto de la SIM, ocupando la hoja
+    h.nueva()
+    y = h.cabecera("Tarjeta SIM", "Foto de la tarjeta", fecha, nombre)
     foto_sim = carpeta / "sim.jpg"
-    hueco_foto = 0
-    abajo_foto = y
     if foto_sim.exists():
-        alto_max = max(80, ALTO - 70 - y)
-        _, w_sim, h_sim = _reducida(foto_sim, 200)
-        prop = w_sim / h_sim
-        ancho_foto = min(190, alto_max * prop)
-        hueco_foto = ancho_foto + 18
-        abajo_foto = h.fotos(y, [("Foto de la SIM", foto_sim)], alto_max, x0=ANCHO - MARGEN - ancho_foto, ancho_total=ancho_foto)
-    filas_sim = [(t, finales.get(k, ""), k in dudosos) for k, t in ETIQUETAS_SIM]
-    y_tabla = h.filas(y, filas_sim, x1=ANCHO - MARGEN - hueco_foto, col=150) + 14
+        h.fotos_grandes(y, [("Foto de la SIM", foto_sim)], fin_fotos)
+    else:
+        h.texto(MARGEN, y + 20, "No hay foto de la SIM.", 11, color=GRIS)
+    h.pie(f"Hoja 2 de 3 · {pie}")
 
-    # notas, debajo de la tabla de la SIM
+    # ---- hoja 3: los datos de la SIM y las notas
+    h.nueva()
+    y = h.cabecera("Tarjeta SIM", "Datos de la tarjeta", fecha, nombre)
+    y = h.titulo(y, "Datos de la SIM")
+    filas_sim = [(t, finales.get(k, ""), k in dudosos) for k, t in ETIQUETAS_SIM]
+    y = h.filas(y, filas_sim, col=150) + 18
     notas = []
     if dudosos:
         nombres = dict(ETIQUETAS + ETIQUETAS_SIM)
@@ -165,12 +186,10 @@ def crear(destino: Path, datos: dict[str, Any], carpeta: Path, archivo: str = ""
     if datos.get("corregidos_a_mano"):
         notas.append(f"Datos corregidos a mano al escanear: {len(datos['corregidos_a_mano'])}.")
     for nota in notas:
-        h.texto(MARGEN, y_tabla, nota, 8.5, color=GRIS, ancho_max=ANCHO - 2 * MARGEN - hueco_foto)
-        y_tabla += 12
-    del abajo_foto
+        h.texto(MARGEN, y, nota, 8.5, color=GRIS, ancho_max=ANCHO - 2 * MARGEN)
+        y += 12
+    h.pie(f"Hoja 3 de 3 · {pie}")
 
-    h.texto(MARGEN, ALTO - 24, f"Generado por el Escáner de documentos · {archivo or destino.stem}", 7.5, color=GRIS,
-            ancho_max=ANCHO - 2 * MARGEN)
     h.doc.set_metadata({"title": f"Registro {nombre}".strip(), "creator": "Escáner de documentos"})
     h.doc.subset_fonts()
     h.doc.save(destino, garbage=3, deflate=True)
