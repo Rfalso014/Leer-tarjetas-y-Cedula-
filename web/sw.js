@@ -1,5 +1,5 @@
 // Guarda la «carcasa» de la app para que abra rápido. Los datos (/api) nunca se guardan aquí.
-const CACHE = "escaner-v19";
+const CACHE = "escaner-v20";
 const ARCHIVOS = ["/", "/estilos.css", "/app.js", "/icono.svg", "/manifest.webmanifest", "/paises.json"];
 
 self.addEventListener("install", (e) => {

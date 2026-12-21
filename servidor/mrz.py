@@ -197,6 +197,11 @@ def _comodines(l2: str) -> str:
         huecos = [i for i in range(a, b) if s[i] == "?"]
         if len(huecos) == 1 and s[c] != "?":
             h = huecos[0]
+            resto = [ch for ch in s[a:b] if ch != "?"]
+            if resto and all(ch.isdigit() for ch in resto):
+                # un número todo de cifras (como casi todos los pasaportes): con cifras solas el dígito de
+                # control da una única respuesta; con letras habría varias
+                opciones = "0123456789"
             buenas = [o for o in opciones if digito_control("".join(s[a:h]) + o + "".join(s[h + 1:b])) == s[c]]
             if len(buenas) == 1:
                 s[h] = buenas[0]
@@ -226,6 +231,44 @@ def _completar_controles(l2: str, formato: str) -> str:
     return "".join(s)
 
 
+# cifras que el OCR confunde entre sí en la letra de la MRZ (un 6 abierto parece un 0, etc.)
+_CIFRAS_PARECIDAS = {"0": "689", "6": "085", "8": "0369", "9": "08", "5": "6", "3": "8", "1": "7", "7": "1"}
+_LETRA_CIFRA = {"T": "7", "O": "0", "D": "0", "Q": "0", "I": "1", "L": "1", "Z": "2", "S": "5", "B": "8",
+                "G": "6", "A": "4", "7": "T", "0": "O", "1": "I", "5": "S", "8": "B", "4": "A", "2": "Z", "6": "G"}
+
+
+def _reparar_campo(s: list[str], a: int, b: int, c: int, cambios: dict[str, str], fecha: bool | None) -> int:
+    """Si el campo s[a:b] no cuadra con su dígito de control s[c], prueba a cambiar UN carácter por otro
+    que se le parezca. Solo se acepta si hay una única forma de que cuadre (y, en una fecha, que sea una
+    fecha que existe). Devuelve 1 si lo cambió."""
+    campo = "".join(s[a:b])
+    if not s[c].isdigit() or "?" in campo or digito_control(campo) == s[c]:
+        return 0
+    if fecha is not None and _fecha(campo, fecha) is None and not campo.isdigit():
+        return 0
+    validos = set()
+    for i, ch in enumerate(campo):
+        for otro in cambios.get(ch, ""):
+            nuevo = campo[:i] + otro + campo[i + 1:]
+            if digito_control(nuevo) == s[c] and (fecha is None or _fecha(nuevo, fecha) is not None):
+                validos.add(nuevo)
+    if len(validos) != 1:
+        return 0
+    s[a:b] = list(validos.pop())
+    return 1
+
+
+def _reparar_fechas(l2: str, formato: str) -> tuple[str, int]:
+    """Fechas (y, en el pasaporte, el número personal) con una cifra mal leída: el dígito de control dice
+    cuál. Devuelve la línea y cuántos campos se cambiaron."""
+    s = list(l2)
+    n = _reparar_campo(s, 13, 19, 19, _CIFRAS_PARECIDAS, False)
+    n += _reparar_campo(s, 21, 27, 27, _CIFRAS_PARECIDAS, True)
+    if formato == "TD3" and l2[28:42].strip("<"):
+        n += _reparar_campo(s, 28, 42, 42, _LETRA_CIFRA, None)
+    return "".join(s), n
+
+
 def _mejor_linea2(l2: str, formato: str) -> str:
     """La línea 2 bien alineada. Si al leer se pierde un «<» suelto (o sobra un carácter), todo lo de
     detrás se corre una posición y no cuadra ningún dígito de control. Se prueba a poner o quitar
@@ -235,9 +278,10 @@ def _mejor_linea2(l2: str, formato: str) -> str:
 
     def nota(cand: str) -> tuple[float, str]:
         antes = _forzar(_comodines(_ajustar(cand, largo)), mascara)
-        forzada = _completar_controles(antes, formato)
-        # un dígito de control calculado (no leído) no comprueba nada: casi no suma
-        return _controles_td(forzada, formato) - 0.9 * antes.count("?"), forzada
+        forzada, reparados = _reparar_fechas(_completar_controles(antes, formato), formato)
+        # un dígito de control calculado (no leído) no comprueba nada: casi no suma; un campo reparado
+        # cambiando una cifra parecida, algo menos que uno que cuadró tal cual
+        return _controles_td(forzada, formato) - 0.9 * antes.count("?") - 0.4 * reparados, forzada
 
     mejor_n, mejor = nota(l2)
     for i in range(len(l2) + 1):                       # ~90 pruebas: milisegundos

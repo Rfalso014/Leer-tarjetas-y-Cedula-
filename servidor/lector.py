@@ -626,10 +626,13 @@ def _aplicar_mrz(info: dict[str, Any], campos: dict[str, dict[str, Any]], total:
         campos[clave] = _campo(valor, info.get("votos", 0) or 1, 1, total, motivo, dudoso=not bien)
     poner("numero_documento", info.get("numero_documento"), "numero_documento")
     # el país y la nacionalidad, con su nombre en español («BRA» → «BRASIL», «BRASILEÑA»)
-    poner("pais_emisor", paises.pais(info.get("pais_emisor")) or info.get("pais_emisor"))
+    # (un código a medio leer, «J?M», no se usa: taparía el país leído en la parte impresa)
+    def codigo(v: str | None) -> str | None:
+        return v if v and re.fullmatch(r"[A-Z]{1,3}", v) else None
+    poner("pais_emisor", paises.pais(info.get("pais_emisor")) or codigo(info.get("pais_emisor")))
     poner("apellidos", info.get("apellidos"))
     poner("nombres", info.get("nombres"))
-    poner("nacionalidad", paises.nacionalidad(info.get("nacionalidad"), info.get("sexo")) or info.get("nacionalidad"))
+    poner("nacionalidad", paises.nacionalidad(info.get("nacionalidad"), info.get("sexo")) or codigo(info.get("nacionalidad")))
     poner("fecha_nacimiento", info.get("fecha_nacimiento"), "fecha_nacimiento")
     poner("sexo", info.get("sexo"))
     poner("fecha_vencimiento", info.get("fecha_vencimiento"), "fecha_vencimiento")

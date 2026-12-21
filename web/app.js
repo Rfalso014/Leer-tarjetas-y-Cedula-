@@ -241,6 +241,8 @@ async function irInicio(dir = "vuelve") {
       ? "Todavía no hay dirección de envío: dónde llegan los registros que se envían desde los teléfonos."
       : "Todavía no se pueden enviar registros: falta poner la dirección de envío en el PC.";
     $("#b-ir-ajustes").hidden = !cfg.es_este_pc;
+    // los representantes (teléfonos) no tienen ajustes: todo se configura en el panel del PC
+    $("#b-ajustes").style.visibility = cfg.es_este_pc ? "visible" : "hidden";
     $("#carpeta").value = cfg.carpeta || "";
   } catch (e) { toast(e.message); }
   // los registros enviados solo se ven en el PC; el teléfono no guarda ni muestra nada de clientes anteriores
@@ -1070,9 +1072,9 @@ function pintarPasos(actual) {
 function pintarResultado({ r, campos, faltantes, claves, imagenes, valores }) {
   const nivel = r.calidad.nivel;
   const textosNivel = {
-    buena: ["Lectura correcta", "Comprueba los datos y sigue."],
-    revisar: ["Revisa los datos", "Hay datos marcados en amarillo o que faltan."],
-    repetir: ["Conviene repetir la foto", "La foto no permite leer bien todos los datos."],
+    buena: ["Lectura correcta", "Puedes seguir."],
+    revisar: ["Leído con alguna duda", "Lo marcado en amarillo puede no estar bien. Puedes seguir igual: la foto va en el PDF."],
+    repetir: ["Se leyó poco", "Puedes repetir la foto o seguir igual: la foto va en el PDF."],
   };
   $("#res-estado").className = "estado " + nivel;
   $("#res-estado").innerHTML = `${ICONOS[nivel]}<div>${textosNivel[nivel][0]}<small>${textosNivel[nivel][1]}</small></div>`;
@@ -1093,8 +1095,8 @@ function pintarResultado({ r, campos, faltantes, claves, imagenes, valores }) {
     const valor = valores && k in valores ? valores[k] : leido;
     const tocado = valores && k in valores && valores[k] !== leido;
     let clase = "", nota = "";
-    if (!tocado && (faltan.has(k) || (!valor && campo.requerido))) { clase = "falta"; nota = k in OPCIONES ? "No se pudo leer: elígelo de la lista." : "No se pudo leer: escríbelo a mano."; }
-    else if (!tocado && campo.dudoso) { clase = "dudoso"; nota = campo.motivo ? `Revisa: ${campo.motivo}` : "Revisa este dato."; }
+    if (!tocado && (faltan.has(k) || (!valor && campo.requerido))) { clase = "falta"; nota = "No se pudo leer (se ve en la foto)."; }
+    else if (!tocado && campo.dudoso) { clase = "dudoso"; nota = "Puede no estar bien leído."; }
     else if (k === "sangre" && !valor && claves.includes("sangre") && r.tipo !== "cedula_antigua") {
       nota = "Va al lado de la gota roja (junto al estado civil). Si al lado de la gota no hay letras, la cédula no lo trae.";
     }
@@ -1196,21 +1198,6 @@ function normalizarValores(valores) {
   return salida;
 }
 
-// una fecha mal escrita no deja seguir: se señala y se pone el cursor en ella
-function fechasMal() {
-  const mal = [...$("#f-datos").querySelectorAll("input[data-fecha]")].filter((i) => !pintarFecha(i));
-  if (!mal.length) return false;
-  toast(`Revisa la ${(ETIQUETAS[mal[0].name] || "fecha").toLowerCase()}: se escribe DD/MM/AAAA.`, 4000);
-  mal[0].focus();
-  mal[0].scrollIntoView({ block: "center", behavior: "smooth" });
-  return true;
-}
-
-function vaciosObligatorios() {
-  return [...$("#f-datos").querySelectorAll(".campo.falta input")].filter((i) => !i.value.trim())
-    .map((i) => (ETIQUETAS[i.name] || i.name).toLowerCase());
-}
-
 $("#b-repetir").addEventListener("click", () => {
   if (estado.paso === "sim") { estado.sim.valores = leerFormulario(); }
   else { estado.doc.valores = leerFormulario(); estado.lado = estado.doc.ultimo.lado; }
@@ -1226,9 +1213,7 @@ $("#b-volver-res").addEventListener("click", () => history.back());
 
 $("#b-siguiente").addEventListener("click", () => {
   if (estado.paso === "documento") {
-    if (fechasMal()) return;
-    const vacios = vaciosObligatorios();
-    if (vacios.length && !confirm(`Faltan datos del documento: ${vacios.join(", ")}.\n¿Seguir de todos modos?`)) return;
+    // nunca se obliga a corregir: lo que no se leyó bien va igualmente, y en el PDF va la foto
     estado.doc.valores = leerFormulario();
     estado.paso = "sim";
     estado.lado = "sim";
@@ -1368,8 +1353,6 @@ function filasPrevia(valores, claves) {
 }
 
 async function irPrevia() {
-  const vacios = vaciosObligatorios();
-  if (vacios.length && !confirm(`Faltan datos de la SIM: ${vacios.join(", ")}.\n¿Seguir de todos modos?`)) return;
   estado.sim.valores = leerFormulario();
   const valores = valoresParaEnviar();
   estado.envio = valores;
@@ -1449,6 +1432,7 @@ $("#b-otro").addEventListener("click", () => irInicio("entra"));
 /* ---------------- ajustes ---------------- */
 
 async function irAjustes() {
+  if (!estado.esEstePC) return irInicio();
   mostrar("v-ajustes");
   $("#carpeta-msg").hidden = true;
   try {

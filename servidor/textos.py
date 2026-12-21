@@ -183,7 +183,10 @@ def fecha_de(texto: str) -> str | None:
 def fecha_legible(iso: str | None) -> str:
     if not iso:
         return ""
-    a, m, d = iso.split("-")
+    partes = str(iso).split("-")
+    if len(partes) != 3:
+        return str(iso)            # una fecha a medio escribir (se envía tal cual, sin corregir) se deja como está
+    a, m, d = partes
     return f"{d}/{m}/{a}"
 
 

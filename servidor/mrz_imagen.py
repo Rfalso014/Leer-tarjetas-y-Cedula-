@@ -149,11 +149,17 @@ def buscar(img: Image.Image) -> list[dict[str, Any]]:
         candidatos = []
         for r in _renglones(comps):
             alto = median(q["h"] for q in r)
+            # las motas (polvo, brillo, un trozo de letra) no son caracteres: correrían todas las casillas
+            r = [q for q in r if q["h"] >= 0.5 * alto]
+            if len(r) < 22:
+                continue
             diffs = [b["cx"] - a["cx"] for a, b in zip(r, r[1:])]
             paso = median(diffs) if diffs else alto
             marcas = _marcar_chevrones(r, etiquetas, paso)
             chevrones = sum(1 for _, ch in marcas if ch)
-            if chevrones < 2:
+            # un renglón sin «<» o con uno solo puede ser MRZ (la 2.ª línea del pasaporte, con el número
+            # personal lleno, tiene 0 o 1): se guarda, pero solo cuenta si va justo debajo de uno con «<<»
+            if chevrones < 2 and not 26 <= len(marcas) <= 60:
                 continue
             candidatos.append({"comps": r, "marcas": marcas, "paso": paso, "alto": alto, "chevrones": chevrones,
                                "y0": min(q["y"] for q in r), "y1": max(q["y"] + q["h"] for q in r),
@@ -164,10 +170,12 @@ def buscar(img: Image.Image) -> list[dict[str, Any]]:
         candidatos.sort(key=lambda c: c["y0"])
         bloques: list[list[dict[str, Any]]] = []
         for c in candidatos:
+            debil = c["chevrones"] < 2
             if bloques and c["y0"] - bloques[-1][-1]["y1"] < 2.5 * c["alto"] and \
-                    abs(len(c["marcas"]) - len(bloques[-1][-1]["marcas"])) <= 6:
+                    abs(len(c["marcas"]) - len(bloques[-1][-1]["marcas"])) <= 6 and \
+                    (not debil or bloques[-1][-1]["chevrones"] >= 2):
                 bloques[-1].append(c)
-            else:
+            elif not debil:                   # un renglón débil nunca empieza un bloque (sería texto normal)
                 bloques.append([c])
         bloques = [b for b in bloques if len(b) >= 2]
         if not bloques:
@@ -360,36 +368,53 @@ def _leer_caracteres(img: Image.Image) -> list[list[str]]:
         y1 = min(tinta.shape[0], int(r["y1"] + 0.35 * r["alto"]))
         x0 = max(0, int(r["x0"] - 1.5 * r["paso"]))
         x1 = min(tinta.shape[1], int(r["x1"] + 1.5 * r["paso"]))
-        # imagen limpia: solo la tinta de los caracteres que no son «<»
-        recorte = np.full((y1 - y0, x1 - x0), 255, np.uint8)
+        # imagen limpia: solo la tinta de los caracteres (sin motas ni «<<»)
         etq = r["etiquetas"][y0:y1, x0:x1]
         borrar = set()
-        for c in r["comps"]:
+        sueltos = []                      # «<» de uno en uno, en orden: (índice en comps, mancha)
+        for j, c in enumerate(r["comps"]):
             m = r["etiquetas"][c["y"]:c["y"] + c["h"], c["x"]:c["x"] + c["w"]] == c["i"]
-            if c["w"] <= 1.5 * r["paso"] and _es_chevron(m):
-                borrar.add(c["i"])
+            if c["h"] < 0.5 * r["alto"]:
+                borrar.add(c["i"])        # motas (polvo, brillo): al OCR le estorban
+            elif c["w"] <= 1.5 * r["paso"] and _es_chevron(m):
+                sueltos.append(j)
             elif c["w"] > 1.5 * r["paso"]:
                 # varios «<» pegados: si todos los trozos lo son, se borra entero
                 k = max(1, round(c["w"] / r["paso"]))
                 ancho = c["w"] / k
-                if all(_es_chevron(m[:, int(j * ancho):int((j + 1) * ancho)]) for j in range(k)):
+                if all(_es_chevron(m[:, int(j2 * ancho):int((j2 + 1) * ancho)]) for j2 in range(k)):
                     borrar.add(c["i"])
-        guardar = {c["i"] for c in r["comps"]} - borrar
-        mascara = np.isin(etq, list(guardar))
-        recorte[mascara] = 0
-        # dos tamaños de letra (unos 44 y 64 px de alto), que es lo que mejor lee el OCR
-        for alto_letra in (44, 64):
-            f = alto_letra / max(r["alto"], 1)
-            grande = cv2.resize(recorte, None, fx=f, fy=f, interpolation=cv2.INTER_AREA if f < 1 else cv2.INTER_CUBIC)
-            lienzo = np.full((grande.shape[0] + 80, grande.shape[1] + 80), 255, np.uint8)
-            lienzo[40:40 + grande.shape[0], 40:40 + grande.shape[1]] = grande
-            info.append((r, x0, f))
-            pruebas.append((Image.fromarray(lienzo), "en-US", 1.0, "mrz"))
+        # Dos versiones del renglón, y votan las dos:
+        #  · sin ningún «<» (el OCR de Windows descarta las palabras con «<<»);
+        #  · dejando los «<» sueltos entre letras o números: hay renglones que el OCR solo lee así
+        #    (p. ej. «…123456<012345», la 2.ª línea de un pasaporte con el número personal lleno), y otros
+        #    que lee peor (un «<» deformado tras la «P» le hace saltarse la palabra).
+        juntos = set(sueltos)
+        pares = {r["comps"][j]["i"] for j in sueltos
+                 if (j - 1 in juntos) or (j + 1 in juntos)
+                 or any(r["comps"][v]["i"] in borrar and r["comps"][v]["w"] > 1.5 * r["paso"]
+                        for v in (j - 1, j + 1) if 0 <= v < len(r["comps"]))}
+        versiones = [borrar | {r["comps"][j]["i"] for j in sueltos}]
+        if len(pares) < len(sueltos):
+            versiones.append(borrar | pares)
+        for v, quitar in enumerate(versiones):
+            recorte = np.full((y1 - y0, x1 - x0), 255, np.uint8)
+            recorte[np.isin(etq, list({c["i"] for c in r["comps"]} - quitar))] = 0
+            # dos tamaños de letra (unos 44 y 64 px de alto), que es lo que mejor lee el OCR
+            for alto_letra in (44, 64):
+                f = alto_letra / max(r["alto"], 1)
+                grande = cv2.resize(recorte, None, fx=f, fy=f, interpolation=cv2.INTER_AREA if f < 1 else cv2.INTER_CUBIC)
+                lienzo = np.full((grande.shape[0] + 80, grande.shape[1] + 80), 255, np.uint8)
+                lienzo[40:40 + grande.shape[0], 40:40 + grande.shape[1]] = grande
+                info.append((id(r), (v, alto_letra), r, x0, f))
+                pruebas.append((Image.fromarray(lienzo), "en-US", 1.0, "mrz"))
     lecturas = ocr.leer(pruebas)
-    salida: list[list[str]] = [[], []]
-    for k, l in enumerate(lecturas):
-        r, x0, f = info[k]
-        salida[k % 2].append(_reconstruir(r, l, x0, f, largo))
+    por_renglon: dict[int, dict[tuple[int, int], str]] = {}
+    for (rid, clave, r, x0, f), l in zip(info, lecturas):
+        por_renglon.setdefault(rid, {})[clave] = _reconstruir(r, l, x0, f, largo)
+    # cada lectura candidata, un renglón de cada; si un renglón no tiene la 2.ª versión, se usa la 1.ª
+    claves = sorted({k for d in por_renglon.values() for k in d})
+    salida = [[por_renglon[id(r)].get(k) or por_renglon[id(r)][(0, k[1])] for r in renglones] for k in claves]
     return [s for s in salida if s]
 
 
@@ -438,6 +463,13 @@ def _reconstruir(r: dict[str, Any], lectura: ocr.Lectura, x0: int, f: float, lar
         izq = (p.x - 40) / f + x0
         der = (p.x1 - 40) / f + x0
         dentro = [i for i in libres if 0 <= i < largo and izq - 0.5 * paso <= posiciones[i] <= der + 0.5 * paso]
+        if 0 < len(dentro) - len(texto) <= 2:
+            # sobra una casilla o dos en un extremo (un trozo de letra que el OCR no leyó): se quitan del
+            # extremo que mejor encaja con dónde empieza y acaba la palabra
+            ancho = (der - izq) / len(texto)
+            def desajuste(tramo: list[int]) -> float:
+                return abs(posiciones[tramo[0]] - (izq + ancho / 2)) + abs(posiciones[tramo[-1]] - (der - ancho / 2))
+            dentro = min((dentro[k:k + len(texto)] for k in range(len(dentro) - len(texto) + 1)), key=desajuste)
         if len(dentro) == len(texto):
             for i, ch in zip(dentro, texto):
                 if 0 <= i < largo:

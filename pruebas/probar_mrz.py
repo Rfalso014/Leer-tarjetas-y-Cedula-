@@ -48,6 +48,20 @@ r = mrz.votar([[mrz.limpiar(x) for x in TD1],
                [TD1[0], TD1[1].replace("7408", "74O8"), TD1[2]]])
 comprobar("TD1 votada entre lecturas con errores → válida", r and r["valida"])
 
+# pasaporte INVENTADO con número todo de cifras y número personal lleno (la línea 2 lleva un solo «<»)
+cd = mrz.digito_control
+num, nac, ven, personal = "482917365", "800101", "290616", "123456789<0123"
+l2 = num + cd(num) + "UTO" + nac + cd(nac) + "M" + ven + cd(ven) + personal + cd(personal)
+l2 += cd(l2[0:10] + l2[13:20] + l2[21:43])
+l1 = "P<UTOPEREZ<<JUAN<<<<<<<<<<<<<<<<<<<<<<<<<<<<"
+r = mrz.interpretar([l1, l2])
+comprobar("TD3 inventada (línea 2 con un solo «<») es válida", r and r["valida"])
+# una cifra del número sin leer («?») y un 6 leído como 0 en el vencimiento: los dígitos de control lo arreglan
+mala = l2[:1] + "?" + l2[2:21] + "290610" + l2[27:]
+r = mrz.interpretar([l1, mala])
+comprobar("cifra sin leer en el número y 6→0 en la fecha → se recuperan",
+          r and r["valida"] and r["numero_documento"] == num and r["fecha_vencimiento"] == "2029-06-16")
+
 print("\n2) Imágenes sintéticas por el lector completo")
 fuente = ImageFont.truetype(r"C:\Windows\Fonts\consola.ttf", 46)
 fuente_t = ImageFont.truetype(r"C:\Windows\Fonts\arialbd.ttf", 40)
