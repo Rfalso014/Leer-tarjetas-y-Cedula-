@@ -1,0 +1,38 @@
+# ---------------------------------------------------------------------------
+# NUNCA subir a GitHub: datos de clientes, contraseñas y llaves.
+# ---------------------------------------------------------------------------
+
+# Configuración de este PC: clave de la app, contraseña cifrada del panel,
+# contraseña de PostgreSQL, carpeta de envío. Se crea sola al arrancar
+# (ver servidor/config.ejemplo.json).
+servidor/config.json
+
+# Certificado HTTPS y su llave privada. Se crean solos al arrancar.
+servidor/certificado/
+
+# Registro de clientes (CSV, Excel, copias de los PDF, aprendizaje, logs).
+registro/
+
+# Códigos QR: llevan la dirección pública de la app.
+codigo_qr*.png
+qr_*.png
+
+# Fotos y PDF sueltos (pueden ser documentos reales de clientes).
+*.jpg
+*.jpeg
+*.heic
+*.webp
+*.pdf
+*.xlsx
+*.csv
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Ajustes personales de Claude Code y salidas de pruebas
+.claude/settings.local.json
+.ui-check/
+*.log

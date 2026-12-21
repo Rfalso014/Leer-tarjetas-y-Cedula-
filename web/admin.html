@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#46606e">
+  <title>Panel del administrador · Escáner</title>
+  <link rel="icon" href="/icono.svg">
+  <script>/* tema antes de pintar, para que no destelle */ try { document.documentElement.dataset.tema = localStorage.getItem("admin-tema") || (matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro"); } catch (e) {}</script>
+  <link rel="stylesheet" href="/admin.css?v=11">
+</head>
+<body>
+<a class="saltar" href="#principal">Saltar al contenido</a>
+
+<!-- iconos (se usan con <svg class="i"><use href="#i-…"/></svg>) -->
+<svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-logo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M14 10h4M14 13h4M6.5 16h5"/></symbol>
+  <symbol id="i-lista" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-pulso" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+  <symbol id="i-ajustes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-salir" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-ojo" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-pasaporte" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/></symbol>
+  <symbol id="i-sim" viewBox="0 0 24 24"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><rect x="9" y="11" width="6" height="6" rx="1"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-carpeta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-descarga" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-refrescar" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M10.3 4.2 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-globo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+  <symbol id="i-servidor" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/></symbol>
+  <symbol id="i-camara" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-chispa" viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM18 15l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z"/></symbol>
+  <symbol id="i-base" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14h1M14 20h1M17 20h4v-3"/></symbol>
+  <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-imprimir" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v7H7z"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></symbol>
+  <symbol id="i-papelera" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-envio" viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+  <symbol id="i-telefono" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-sube" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-baja" viewBox="0 0 24 24"><path d="M7 7l10 10M17 9v8H9"/></symbol>
+  <symbol id="i-igual" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-filtro" viewBox="0 0 24 24"><path d="M4 5h16l-6 8v6l-4-2v-4z"/></symbol>
+</svg>
+
+<!-- ======================================================= entrar -->
+<div class="acceso" id="v-acceso" hidden>
+  <button type="button" class="tema" aria-label="Modo oscuro" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-luna"/></svg><span>Modo oscuro</span><i class="mini" aria-hidden="true"></i></button>
+  <section class="acceso-marca" aria-hidden="true">
+    <div class="marca"><div class="logo"><svg class="i"><use href="#i-logo"/></svg></div><div><b>Escáner</b><span>de documentos</span></div></div>
+    <div>
+      <h2>Todos los registros de clientes, en un solo sitio</h2>
+      <p>Revisa lo que envían los representantes, busca a cualquier cliente y decide dónde se guarda cada PDF.</p>
+    </div>
+    <ul>
+      <li><span><svg class="i"><use href="#i-buscar"/></svg></span>Busca y filtra cédulas, pasaportes y SIM</li>
+      <li><span><svg class="i"><use href="#i-pulso"/></svg></span>Mira si llegan los envíos y qué fotos fallan</li>
+      <li><span><svg class="i"><use href="#i-ajustes"/></svg></span>Cambia la carpeta de envío y la seguridad</li>
+    </ul>
+    <small>Solo para el administrador. Los representantes usan la app de siempre.</small>
+  </section>
+  <main class="acceso-form">
+    <form id="f-entrar" novalidate>
+      <div class="marca"><div class="logo"><svg class="i" aria-hidden="true"><use href="#i-logo"/></svg></div><div><b>Escáner</b><span>de documentos</span></div></div>
+      <h1>Panel del administrador</h1>
+      <p class="sub">Entra con la contraseña del administrador.</p>
+      <div class="etq">
+        <label for="contrasena">Contraseña</label>
+        <span class="clave" id="caja-clave">
+          <input id="contrasena" name="contrasena" type="password" autocomplete="current-password" required aria-describedby="error-entrar">
+          <button type="button" class="ver" id="ver-clave" aria-label="Mostrar la contraseña" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-ojo"/></svg></button>
+        </span>
+      </div>
+      <div class="msg mal" id="error-entrar" role="alert" hidden></div>
+      <button class="btn primario" type="submit" id="b-entrar">Entrar</button>
+      <p class="nota">La sesión se cierra sola tras 30 minutos sin uso.</p>
+    </form>
+  </main>
+</div>
+
+<!-- ======================================================= panel -->
+<div class="marco" id="v-panel" hidden>
+  <aside class="lateral">
+    <div class="marca"><div class="logo"><svg class="i" aria-hidden="true"><use href="#i-logo"/></svg></div><div><b>Escáner</b><span>Administrador</span></div></div>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#registros" data-v="registros" aria-label="Registros"><svg class="i" aria-hidden="true"><use href="#i-lista"/></svg><span>Registros</span></a>
+      <a href="#actividad" data-v="actividad" aria-label="Actividad y aprendizaje"><svg class="i" aria-hidden="true"><use href="#i-pulso"/></svg><span>Actividad</span></a>
+      <a href="#ajustes" data-v="ajustes" aria-label="Ajustes"><svg class="i" aria-hidden="true"><use href="#i-ajustes"/></svg><span>Ajustes</span></a>
+    </nav>
+    <div class="nav salir"><button type="button" id="b-salir" aria-label="Cerrar sesión"><svg class="i" aria-hidden="true"><use href="#i-salir"/></svg><span>Cerrar sesión</span></button></div>
+  </aside>
+
+  <div class="columna">
+  <header class="barra"><p class="fecha-hoy"></p><div class="barra-der"><div class="estado-srv" id="estado-srv" role="status"><b><span class="punto gris"></span>Comprobando…</b><span>&nbsp;</span></div><button type="button" class="tema" aria-label="Modo oscuro" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-luna"/></svg><span>Modo oscuro</span><i class="mini" aria-hidden="true"></i></button></div></header>
+  <div class="principal" id="principal">
+    <!-- ---------------- registros ---------------- -->
+    <main class="vista" id="s-registros" tabindex="-1" hidden>
+      <header class="cabeza">
+        <div><h1>Registros</h1><p class="sub">Todo lo enviado desde los teléfonos, con su PDF.</p></div>
+        <div class="acciones"><a class="btn primario" href="/api/admin/excel" download><svg class="i" aria-hidden="true"><use href="#i-descarga"/></svg>Descargar Excel</a></div>
+      </header>
+      <section class="portada" id="kpis-reg" aria-label="Resumen de envíos"></section>
+      <div class="reg-cuerpo">
+      <section class="tarjeta lista" aria-label="Buscar y filtrar registros">
+        <div class="filtros">
+          <label class="buscar"><svg class="i" aria-hidden="true"><use href="#i-buscar"/></svg><span class="oculto">Buscar</span>
+            <input type="search" id="q" placeholder="Buscar por nombre, documento, cédula o SIM…" autocomplete="off" spellcheck="false"></label>
+          <div class="seg-grupo" role="group" aria-label="Tipo de documento" id="tipos">
+            <button class="seg" type="button" aria-pressed="true" data-t="">Todos</button>
+            <button class="seg" type="button" aria-pressed="false" data-t="Cédula"><svg class="i" aria-hidden="true"><use href="#i-logo"/></svg>Cédulas</button>
+            <button class="seg" type="button" aria-pressed="false" data-t="Pasaporte"><svg class="i" aria-hidden="true"><use href="#i-pasaporte"/></svg>Pasaportes</button>
+            <button class="seg" type="button" aria-pressed="false" data-t="SIM"><svg class="i" aria-hidden="true"><use href="#i-sim"/></svg>SIM</button>
+          </div>
+        </div>
+        <div class="filtros">
+          <label class="filtro">País <select class="campo" id="f-pais"><option value="">Todos</option></select></label>
+          <label class="filtro">Estado <select class="campo" id="f-estado"><option value="">Todos</option><option>Bien leído</option><option>Corregido</option><option>Dudoso</option></select></label>
+          <label class="filtro">Fecha <select class="campo" id="f-fecha"><option value="todo">Todas</option><option value="hoy">Hoy</option><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option></select></label>
+          <button class="btn texto" type="button" id="b-limpiar" hidden><svg class="i" aria-hidden="true"><use href="#i-cerrar"/></svg>Quitar filtros</button>
+          <span class="cuenta" id="cuenta" role="status"></span>
+        </div>
+          <div class="tabla-caja" id="tabla-caja" aria-busy="true">
+            <table class="tabla clic">
+              <caption class="oculto">Registros enviados. Pulsa una fila para ver su ficha.</caption>
+              <thead><tr><th scope="col">Cliente</th><th scope="col">Documento</th><th scope="col">País</th><th scope="col">Estado</th><th scope="col">Enviado</th></tr></thead>
+              <tbody id="filas"></tbody>
+            </table>
+            <div id="vacio" hidden></div>
+            <div class="mas" id="mas" hidden><button class="btn" type="button" id="b-mas"></button></div>
+          </div>
+      </section>
+      </div>
+    </main>
+
+    <!-- ---------------- actividad ---------------- -->
+    <main class="vista" id="s-actividad" tabindex="-1" hidden>
+      <header class="cabeza">
+        <div><h1>Actividad y aprendizaje</h1><p class="sub">Si llegan los envíos, qué fotos hay que repetir y cuánto ha aprendido cada documento.</p></div>
+        <div class="acciones"><button class="btn" type="button" id="b-recargar-act"><svg class="i" aria-hidden="true"><use href="#i-refrescar"/></svg>Actualizar</button></div>
+      </header>
+      <section class="kpis" id="act-cifras" aria-label="Estado de hoy"></section>
+      <div class="rejilla-2">
+        <section class="tarjeta" aria-labelledby="h-mot">
+          <div class="tarjeta-cab"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-camara"/></svg></div><div><h2 id="h-mot">Por qué se pide repetir la foto</h2><p id="mot-sub">Últimos 7 días</p></div></div>
+          <ul class="motivos" id="motivos"></ul>
+        </section>
+        <section class="tarjeta" aria-labelledby="h-apr">
+          <div class="tarjeta-cab"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-chispa"/></svg></div><div><h2 id="h-apr">Lo que ha aprendido, por documento</h2><p>Aprende de cada envío revisado: dónde va cada dato y qué palabras lee mal. Nunca se inventa datos.</p></div></div>
+          <div class="tabla-caja llana"><table class="tabla"><thead><tr><th scope="col">Documento</th><th scope="col">Envíos</th><th scope="col">Bien a la primera</th><th scope="col">Lo que más se corrige</th><th scope="col">Formato</th></tr></thead><tbody id="aprendido"></tbody></table></div>
+        </section>
+      </div>
+      <section class="tarjeta" aria-labelledby="h-ult">
+        <div class="tarjeta-cab"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-reloj"/></svg></div><div><h2 id="h-ult">Últimas fotos recibidas</h2><p>Sin datos de las personas: solo qué documento, desde dónde y cómo salió.</p></div></div>
+        <div class="tabla-caja llana"><table class="tabla"><thead><tr><th scope="col">Cuándo</th><th scope="col">Desde</th><th scope="col">Documento</th><th scope="col">Resultado</th><th scope="col">Motivo</th></tr></thead><tbody id="ultimas"></tbody></table></div>
+      </section>
+    </main>
+
+    <!-- ---------------- ajustes ---------------- -->
+    <main class="vista" id="s-ajustes" tabindex="-1" hidden>
+      <header class="cabeza"><div><h1>Ajustes</h1><p class="sub">Cada apartado se guarda por separado.</p></div></header>
+      <div class="ajustes">
+        <section class="tarjeta" aria-labelledby="h-env">
+          <div class="tarjeta-cab"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-carpeta"/></svg></div><div><h2 id="h-env">Dónde se guardan los envíos</h2><p>Carpeta de este PC o de la red donde llega el PDF de cada cliente.</p></div></div>
+          <form id="f-envios" style="display: contents">
+            <label class="etq">Carpeta de envío<input class="campo" id="a-carpeta" name="carpeta" spellcheck="false" autocomplete="off"></label>
+            <div class="botones">
+              <button class="btn" type="button" id="b-elegir"><svg class="i" aria-hidden="true"><use href="#i-carpeta"/></svg>Elegir carpeta…</button>
+              <button class="btn" type="button" id="b-probar"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Probar la carpeta</button>
+            </div>
+            <label class="etq">Nombre de cada PDF<select class="campo" id="a-nombre"></select></label>
+            <label class="etq">Organizar en subcarpetas<select class="campo" id="a-sub"></select></label>
+            <div><span class="ayuda">Así se guardará el próximo:</span><div class="ejemplo" id="ejemplo-pdf"></div></div>
+            <div class="msg" id="m-envios" role="status" hidden></div>
+            <div class="pie"><button class="btn primario" type="submit" id="b-guardar-envios">Guardar</button></div>
+          </form>
+        </section>
+
+        <section class="tarjeta" aria-labelledby="h-app">
+          <div class="tarjeta-cab"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-telefono"/></svg></div><div><h2 id="h-app">App de los representantes</h2><p>El enlace y el código QR que abren la app en el teléfono.</p></div></div>
+          <div class="app-qr">
+            <img class="qr" id="qr" alt="Código QR del enlace de la app" width="116" height="116" hidden>
+            <div>
+              <span class="ayuda">Funciona desde cualquier red</span>
+              <span class="enlace" id="enlace">–</span>
+              <div class="botones"><button class="btn" type="button" id="b-copiar"><svg class="i" aria-hidden="true"><use href="#i-copiar"/></svg>Copiar enlace</button><button class="btn" type="button" id="b-imprimir"><svg class="i" aria-hidden="true"><use href="#i-imprimir"/></svg>Imprimir QR</button></div>
+            </div>
+          </div>
+          <div class="fila">
+            <div class="txt"><b id="t-clave">Pedir clave para usar la app</b><span>Los teléfonos pedirán una clave de 6 dígitos.</span></div>
+            <button class="interruptor" type="button" role="switch" aria-checked="false" id="sw-clave" aria-labelledby="t-clave"></button>
+          </div>
+          <div class="fila" id="fila-clave" hidden>
+            <div class="txt"><span>Clave actual</span><b class="clave-actual" id="clave">–</b></div>
+            <button class="btn" type="button" id="b-clave-nueva"><svg class="i" aria-hidden="true"><use href="#i-refrescar"/></svg>Generar otra</button>
+          </div>
+        </section>
+
+        <section class="tarjeta" aria-labelledby="h-pg">
+          <div class="tarjeta-cab"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-base"/></svg></div><div><h2 id="h-pg">Base de datos PostgreSQL</h2><p>Copia de cada envío en la base «escaner». El Excel sigue funcionando igual.</p></div></div>
+          <div class="estado-pg" id="pg-titulo" role="status"><span class="punto gris"></span>Comprobando…</div>
+          <p class="detalle-pg" id="pg-estado"></p>
+          <div class="pie"><button class="btn" type="button" id="b-pg"><svg class="i" aria-hidden="true"><use href="#i-refrescar"/></svg>Copiar ahora</button></div>
+        </section>
+
+        <section class="tarjeta" aria-labelledby="h-pass">
+          <div class="tarjeta-cab"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-escudo"/></svg></div><div><h2 id="h-pass">Seguridad del panel</h2><p>Contraseña del administrador y desde dónde se puede entrar.</p></div></div>
+          <form id="f-pass" style="display: contents" novalidate>
+            <input type="text" name="usuario" value="administrador" autocomplete="username" hidden>
+            <label class="etq">Contraseña actual<input class="campo" type="password" id="p-actual" autocomplete="current-password" required></label>
+            <label class="etq">Contraseña nueva<input class="campo" type="password" id="p-nueva" autocomplete="new-password" minlength="8" required aria-describedby="p-ayuda"><span class="ayuda" id="p-ayuda">8 caracteres o más. Mejor una frase que solo tú sepas.</span></label>
+            <label class="etq">Repite la contraseña nueva<input class="campo" type="password" id="p-repite" autocomplete="new-password" required></label>
+            <div class="msg" id="m-pass" role="status" hidden></div>
+            <div class="pie"><button class="btn primario" type="submit" id="b-pass">Cambiar contraseña</button></div>
+          </form>
+          <div class="fila">
+            <div class="txt"><b id="t-internet">Entrar al panel desde internet</b><span>Apagado: solo desde este PC y la red de la oficina (más seguro).</span></div>
+            <button class="interruptor" type="button" role="switch" aria-checked="false" id="sw-internet" aria-labelledby="t-internet"></button>
+          </div>
+        </section>
+
+        <section class="tarjeta" aria-labelledby="h-datos">
+          <div class="tarjeta-cab"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></div><div><h2 id="h-datos">Datos y privacidad</h2><p>Cuánto se guardan las fotos y copias del registro.</p></div></div>
+          <label class="etq">Borrar las fotos que no se llegan a enviar
+            <select class="campo" id="a-horas"><option value="1">A la hora</option><option value="3">A las 3 horas</option><option value="8">A las 8 horas</option><option value="24">Al día siguiente</option></select></label>
+          <div class="fila">
+            <div class="txt"><b>Copia del registro</b><span>Excel con todos los envíos.</span></div>
+            <a class="btn" href="/api/admin/excel" download><svg class="i" aria-hidden="true"><use href="#i-descarga"/></svg>Descargar copia</a>
+          </div>
+        </section>
+
+        <section class="tarjeta peligro" aria-labelledby="h-peligro">
+          <div class="tarjeta-cab"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-alerta"/></svg></div><div><h2 id="h-peligro">Zona delicada</h2><p>Acciones que no se pueden deshacer.</p></div></div>
+          <div class="fila" style="border-top: 0; padding-top: 0">
+            <div class="txt"><b>Olvidar lo aprendido</b><span>El programa vuelve a leer como el primer día. Los registros no se tocan.</span></div>
+            <button class="btn peligro" type="button" id="b-olvidar"><svg class="i" aria-hidden="true"><use href="#i-papelera"/></svg>Olvidar…</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  </div>
+</div>
+
+<!-- ficha del cliente: ventana centrada por encima de la lista -->
+<dialog class="ficha" id="ficha" aria-labelledby="ficha-t"><div class="detalle" id="detalle"></div></dialog>
+
+<dialog id="dlg" aria-labelledby="dlg-t" aria-describedby="dlg-p">
+  <form method="dialog">
+    <div class="ico" id="dlg-ico"><svg class="i" aria-hidden="true"><use href="#i-alerta"/></svg></div>
+    <h2 id="dlg-t"></h2>
+    <p id="dlg-p"></p>
+    <div class="pie"><button class="btn" value="no" type="submit">Cancelar</button><button class="btn peligro lleno" value="si" type="submit" id="dlg-si"></button></div>
+  </form>
+</dialog>
+<div class="aviso-flotante" id="aviso" role="status" aria-live="polite" hidden></div>
+<script src="/admin.js?v=11"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "Registro de clientes",
+  "short_name": "Registro",
+  "description": "Foto de la cédula o el pasaporte y de la tarjeta SIM; el PC guarda los datos en PDF.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14263f",
+  "theme_color": "#14263f",
+  "icons": [
+    { "src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#14263f">
+  <meta name="color-scheme" content="light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Registro">
+  <title>Registro de clientes</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icono.svg">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- ============ CLAVE ============ -->
+  <section id="v-entrar" class="vista oscura" hidden>
+    <div class="centro">
+      <div class="logo"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><rect x="7" y="8" width="10" height="8" rx="1"/></svg></div>
+      <h1>Registro de clientes</h1>
+      <p class="sub">Escribe la clave de acceso que aparece en la ventana del servidor, en el PC.</p>
+      <form id="f-entrar" class="tarjeta">
+        <label for="clave">Clave de acceso</label>
+        <input id="clave" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" placeholder="••••••" enterkeyhint="go" required>
+        <button class="btn primario ancho" type="submit">Entrar</button>
+        <p id="entrar-error" class="error" hidden></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ GUÍA: la primera vez que se entra, y desde el botón «?» ============ -->
+  <section id="v-guia" class="vista guia" hidden aria-label="Cómo se usa">
+    <header class="guia-cabeza">
+      <span id="guia-contador">1 de 5</span>
+      <button class="enlace" id="b-guia-saltar">Saltar</button>
+    </header>
+    <div class="guia-pista" id="guia-pista">
+
+      <article class="diapo">
+        <div class="dibujo dib-pasos" aria-hidden="true">
+          <div><svg viewBox="0 0 48 32"><rect x="1.5" y="1.5" width="45" height="29" rx="4"/><circle cx="14" cy="14" r="5"/><path d="M6 26c1.5-4 4.5-6 8-6s6.5 2 8 6M27 10h14M27 16h14M27 22h9"/></svg></div>
+          <i>→</i>
+          <div><svg viewBox="0 0 32 40"><path d="M6 2h14l8 8v26a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><rect x="10" y="16" width="12" height="14" rx="2"/><path d="M14 16v14M18 16v14M10 23h12"/></svg></div>
+          <i>→</i>
+          <div class="verde"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+        </div>
+        <h2>Registrar a un cliente es así de fácil</h2>
+        <ol class="guia-pasos">
+          <li><b>1</b><span>Foto de la <strong>cédula</strong> o del <strong>pasaporte</strong></span></li>
+          <li><b>2</b><span>Foto del <strong>carné de la SIM</strong></span></li>
+          <li><b>3</b><span>Miras que todo esté bien y tocas <strong>Enviar</strong></span></li>
+        </ol>
+        <p class="ejemplo"><span>Ejemplo</span>Llega María a comprar una SIM. Le pides la cédula, haces las dos fotos, revisas y envías. En un minuto está hecho.</p>
+      </article>
+
+      <article class="diapo">
+        <div class="dibujo dib-camara" aria-hidden="true">
+          <div class="dib-marco"><div class="dib-cedula"><span class="foto"></span><span class="l"></span><span class="l"></span><span class="l c"></span></div></div>
+          <p class="dib-aviso">✓ ¡Perfecto! No te muevas</p>
+        </div>
+        <h2>1. Foto del documento</h2>
+        <ul class="guia-lista">
+          <li>Toca <strong>Cédula</strong> o <strong>Pasaporte</strong>.</li>
+          <li>Pon el documento sobre la mesa y apunta con el teléfono: que quepa <strong>dentro del marco</strong>.</li>
+          <li>Cuando el marco se pone <strong class="t-verde">verde</strong>, la foto se hace sola.</li>
+        </ul>
+        <div class="guia-consejos">
+          <span class="bien">✓ Mesa oscura y buena luz</span>
+          <span class="mal">✗ Con brillo, movida o muy de cerca</span>
+        </div>
+      </article>
+
+      <article class="diapo">
+        <div class="dibujo dib-campos" aria-hidden="true">
+          <div class="dc ok"><small>Número de cédula <em>✓</em></small><b>001-1234567-8</b></div>
+          <div class="dc dudoso"><small>Fecha de vencimiento</small><b>24/04/2042</b><em>Revisa este dato</em></div>
+          <div class="dc falta"><small>Tipo de sangre</small><b class="lista">Elegir de la lista <i>⌄</i></b><em>No se pudo leer</em></div>
+        </div>
+        <h2>Luego, revisa los datos</h2>
+        <p class="guia-texto">La app lee los datos sola. Tú solo miras los colores:</p>
+        <ul class="guia-colores">
+          <li><i class="c-ok"></i><span><strong>Sin color:</strong> está bien.</span></li>
+          <li><i class="c-dudoso"></i><span><strong>Amarillo:</strong> compáralo con el documento.</span></li>
+          <li><i class="c-falta"></i><span><strong>Rojo:</strong> escríbelo o elígelo tú.</span></li>
+        </ul>
+        <p class="ejemplo"><span>Ejemplo</span>Las fechas se escriben solo con números: <b>08112001</b> se convierte en <b>08/11/2001</b>.</p>
+      </article>
+
+      <article class="diapo">
+        <div class="dibujo dib-sim" aria-hidden="true">
+          <div class="dib-carne">
+            <div class="fila"><span>PIN <b>1234</b></span><span>PUK <b>25139416</b></span></div>
+            <div class="chip"></div>
+            <div class="num">8901 0200 1266 4983 5554</div>
+            <div class="barras"></div>
+          </div>
+        </div>
+        <h2>2. Foto de la SIM</h2>
+        <ul class="guia-lista">
+          <li>Después del documento, la app pide la <strong>SIM</strong>.</li>
+          <li>Pon el <strong>carné de la SIM</strong> (la tarjeta de plástico donde viene) dentro del marco.</li>
+          <li>Se leen solos el <strong>número largo</strong> (empieza por 89), el <strong>PIN</strong> y el <strong>PUK</strong>.</li>
+        </ul>
+      </article>
+
+      <article class="diapo">
+        <div class="dibujo dib-envio" aria-hidden="true">
+          <div class="dib-pdf"><span class="cab"></span><span class="img"></span><span class="l"></span><span class="l"></span><span class="l c"></span><span class="img sim"></span></div>
+          <div class="dib-botones"><span>Corregir</span><span class="pri">Enviar</span></div>
+        </div>
+        <h2>3. Revisa y envía</h2>
+        <ul class="guia-lista">
+          <li>Ves los datos y el documento tal como llegará a la oficina.</li>
+          <li>¿Algo está mal? Toca <strong>Corregir</strong>.</li>
+          <li>¿Todo bien? Toca <strong>Enviar</strong>. Llega a la oficina y <strong>en tu teléfono no queda nada</strong>.</li>
+        </ul>
+        <p class="guia-nota">Puedes volver a ver esta guía con el botón <b>?</b> de arriba.</p>
+      </article>
+
+    </div>
+    <footer class="guia-pie">
+      <div class="puntos" id="guia-puntos" aria-hidden="true"><i class="activo"></i><i></i><i></i><i></i><i></i></div>
+      <button class="btn primario ancho" id="b-guia-siguiente">Siguiente</button>
+    </footer>
+  </section>
+
+  <!-- ============ INICIO ============ -->  <section id="v-inicio" class="vista" hidden>
+    <header class="barra grande">
+      <button class="icono-btn" id="b-guia" aria-label="Cómo se usa">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.8"/><path d="M12 17.2h.01" stroke-width="2.6"/></svg>
+      </button>
+      <div class="barra-titulo"><h1>Nuevo registro</h1><small>Documento + tarjeta SIM</small></div>
+      <button class="icono-btn" id="b-ajustes" aria-label="Ajustes">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </header>
+    <div class="contenido">
+      <div id="aviso-carpeta" class="mensaje aviso" hidden>
+        <span id="aviso-carpeta-texto">Todavía no hay dirección de envío.</span>
+        <button class="enlace" id="b-ir-ajustes">Poner la dirección</button>
+      </div>
+
+      <ol class="como">
+        <li><span>1</span>Foto del documento</li>
+        <li><span>2</span>Foto de la SIM</li>
+        <li><span>3</span>Enviar (PDF con las fotos)</li>
+      </ol>
+
+      <p class="seccion">¿Qué documento trae el cliente?</p>
+      <div class="opciones">
+        <button class="opcion" data-tipo="cedula">
+          <svg viewBox="0 0 48 32"><rect x="1.5" y="1.5" width="45" height="29" rx="4"/><circle cx="14" cy="14" r="5"/><path d="M6 26c1.5-4 4.5-6 8-6s6.5 2 8 6M27 10h14M27 16h14M27 22h9"/></svg>
+          <b>Cédula</b>
+          <small>Modelo nuevo o antiguo</small>
+        </button>
+        <button class="opcion" data-tipo="pasaporte">
+          <svg viewBox="0 0 48 32"><rect x="1.5" y="1.5" width="45" height="29" rx="3"/><rect x="5" y="5" width="11" height="13" rx="1.5"/><path d="M20 7h20M20 12h20M20 17h12M5 23h38M5 27h38" stroke-dasharray="2 1.5"/></svg>
+          <b>Pasaporte</b>
+          <small>Página de la foto</small>
+        </button>
+      </div>
+
+      <div id="bloque-historial" hidden>
+        <p class="seccion">Últimos registros <small>(solo en este PC)</small></p>
+        <ul id="historial" class="historial"><li class="vacio">Todavía no se ha enviado nada.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CÁMARA ============ -->
+  <section id="v-camara" class="vista camara" hidden>
+    <video id="video" playsinline muted autoplay></video>
+    <div id="marco" class="marco">
+      <span class="borde arriba"></span><span class="borde abajo"></span><span class="borde izquierda"></span><span class="borde derecha"></span>
+      <span class="esq a"></span><span class="esq b"></span><span class="esq c"></span><span class="esq d"></span>
+      <div class="marco-ok"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+    </div>
+    <div class="cam-arriba">
+      <button class="icono-btn claro" id="b-cerrar-cam" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="cam-titulo"><small id="cam-paso">Paso 1 de 2</small><b id="cam-titulo">Cédula · frente</b><span id="cam-consejo">Pon el documento dentro del marco</span></div>
+      <button class="icono-btn claro" id="b-linterna" aria-label="Linterna" hidden>
+        <svg viewBox="0 0 24 24"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12zM6 6h12M12 12v2"/></svg>
+      </button>
+    </div>
+    <div class="cam-estado">
+      <div id="cam-mensaje" class="cam-mensaje" role="status" aria-live="polite">Iniciando cámara…</div>
+      <div class="chips">
+        <span class="chip" id="c-encuadre">Encuadre</span>
+        <span class="chip" id="c-luz">Luz</span>
+        <span class="chip" id="c-reflejo">Reflejos</span>
+        <span class="chip" id="c-nitidez">Nitidez</span>
+        <span class="chip" id="c-codigo" hidden>Código</span>
+      </div>
+    </div>
+    <div class="cam-abajo">
+      <button class="icono-btn claro" id="b-galeria" aria-label="Elegir foto de la galería">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      </button>
+      <button class="disparador" id="b-disparar" aria-label="Tomar foto">
+        <svg class="anillo" viewBox="0 0 84 84"><circle cx="42" cy="42" r="39"/></svg>
+        <span></span>
+      </button>
+      <label class="auto"><input type="checkbox" id="auto" checked><span>Auto</span></label>
+    </div>
+    <div id="flash" class="flash"></div>
+  </section>
+
+  <!-- ============ PROCESANDO ============ -->
+  <section id="v-procesando" class="vista" hidden>
+    <div class="centro">
+      <div class="cargando"><img id="proc-img" alt=""><div class="barrido"></div></div>
+      <h2 id="proc-titulo">Leyendo el documento…</h2>
+      <p class="sub" id="proc-texto">Esto tarda unos segundos.</p>
+    </div>
+  </section>
+
+  <!-- ============ RESULTADO (documento y SIM) ============ -->
+  <section id="v-resultado" class="vista" hidden>
+    <header class="barra">
+      <button class="icono-btn" id="b-volver-res" aria-label="Volver">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <h1 id="res-titulo">Resultado</h1>
+      <span></span>
+    </header>
+    <ol class="pasos" id="res-pasos">
+      <li data-paso="documento">Documento</li>
+      <li data-paso="sim">SIM</li>
+      <li data-paso="pdf">Enviar</li>
+    </ol>
+    <div class="contenido">
+      <div id="res-estado" class="estado"></div>
+      <div class="miniaturas" id="res-imagenes"></div>
+      <div id="res-mensajes"></div>
+      <div class="acciones-lado" id="res-lados"></div>
+      <form id="f-datos" class="datos" autocomplete="off"></form>
+      <button class="enlace" id="b-ver-doc" hidden>← Ver otra vez los datos del documento</button>
+      <button class="enlace peligro" id="b-descartar">Descartar este registro</button>
+    </div>
+    <div class="pie-acciones">
+      <button class="btn secundario" id="b-repetir">Repetir foto</button>
+      <button class="btn primario" id="b-siguiente">Siguiente</button>
+    </div>
+  </section>
+
+  <!-- ============ VISTA PREVIA (antes de enviar) ============ -->
+  <section id="v-previa" class="vista" hidden>
+    <header class="barra">
+      <button class="icono-btn" id="b-volver-previa" aria-label="Volver a corregir">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <h1>Revisar y enviar</h1>
+      <span></span>
+    </header>
+    <ol class="pasos">
+      <li class="hecho">Documento</li>
+      <li class="hecho">SIM</li>
+      <li class="actual">Enviar</li>
+    </ol>
+    <div class="contenido">
+      <p class="previa-intro">Comprueba que todo está bien. Así es como llegará.</p>
+      <h3 class="previa-titulo">Datos</h3>
+      <div id="previa-datos"></div>
+      <h3 class="previa-titulo">Así quedará el documento (PDF)</h3>
+      <div id="previa-pdf" class="previa-pdf"></div>
+    </div>
+    <div class="pie-acciones">
+      <button class="btn secundario" id="b-corregir">Corregir</button>
+      <button class="btn primario" id="b-enviar">Enviar</button>
+    </div>
+  </section>
+
+  <!-- ============ GUARDADO ============ -->
+  <section id="v-guardado" class="vista" hidden>
+    <div class="centro">
+      <div class="ok-grande"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <h2>Registro enviado</h2>
+      <p class="sub">Los datos y las fotos ya están en la oficina. En este teléfono no queda nada guardado.</p>
+      <p class="mensaje aviso" id="guardado-aviso" hidden></p>
+      <button class="btn primario ancho" id="b-otro">Nuevo registro</button>
+    </div>
+  </section>
+
+  <!-- ============ AJUSTES ============ -->
+  <section id="v-ajustes" class="vista" hidden>
+    <header class="barra">
+      <button class="icono-btn" id="b-volver-aj" aria-label="Volver">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <h1>Ajustes</h1>
+      <span></span>
+    </header>
+    <div class="contenido">
+      <!-- solo en el PC: dónde llegan los registros que se envían desde los teléfonos -->
+      <form id="f-carpeta" class="tarjeta" hidden>
+        <label for="carpeta">Dirección de envío</label>
+        <input id="carpeta" placeholder="D:\Registros  o  \\SERVIDOR\Registros" spellcheck="false" autocapitalize="off" autocorrect="off">
+        <p class="ayuda">Carpeta de este PC o de la red adonde llega todo lo que se envía desde los teléfonos.
+          Ahí llega <b>solo el PDF</b> de cada cliente (con las fotos y los datos dentro).
+          El registro con todos los clientes (<b>registro.xlsx</b> y <b>registro.csv</b>) se queda en este PC,
+          en la carpeta <b>registro</b> del programa.</p>
+        <div class="fila-btn">
+          <button class="btn secundario" type="button" id="b-elegir">Buscar…</button>
+          <button class="btn primario" type="submit">Guardar dirección</button>
+        </div>
+        <p id="carpeta-msg" class="ayuda" hidden></p>
+      </form>
+      <!-- en el teléfono: solo se informa -->
+      <div id="destino-movil" class="tarjeta" hidden>
+        <label>Envío</label>
+        <p class="ayuda" id="destino-movil-texto"></p>
+      </div>
+      <div class="tarjeta">
+        <label>Sesión</label>
+        <p class="ayuda">La clave se guarda en este teléfono. Si la cambian en el PC, tendrás que volver a escribirla.</p>
+        <button class="btn secundario" id="b-salir">Cerrar sesión</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- lista para elegir un dato (tipo de sangre, estado civil), con buscador -->
+<div id="hoja" class="hoja" hidden>
+  <div class="hoja-fondo" id="hoja-fondo"></div>
+  <div class="hoja-panel" role="dialog" aria-modal="true" aria-labelledby="hoja-titulo">
+    <div class="hoja-asa"></div>
+    <h3 id="hoja-titulo"></h3>
+    <input id="hoja-buscar" type="search" placeholder="Buscar…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+    <ul id="hoja-lista" class="hoja-lista" role="listbox"></ul>
+    <div class="hoja-pie">
+      <button class="btn secundario" id="hoja-quitar" type="button">Dejar en blanco</button>
+      <button class="btn secundario" id="hoja-cancelar" type="button">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="archivo" accept="image/*" hidden>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="app.js" defer></script>
+</body>
+</html>

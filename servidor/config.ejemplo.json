@@ -1,0 +1,21 @@
+{
+  "_nota": "Solo de ejemplo. El servidor crea servidor/config.json al arrancar por primera vez (con clave y contraseña cifrada nuevas). La parte 'postgres' la escribe servidor/crear_base.py. config.json NUNCA se sube a GitHub.",
+  "clave": "000000",
+  "carpeta": "C:\\Users\\<usuario>\\<carpeta donde el bot recoge los PDF>",
+  "pedir_clave": false,
+  "puerto_https": 8443,
+  "puerto_local": 8080,
+  "admin_sal": "<se genera solo>",
+  "admin_hash": "<se genera solo: PBKDF2 de la contraseña del panel>",
+  "admin_internet": false,
+  "nombre_pdf": "fecha_tipo_nombre_numero",
+  "subcarpetas": "no",
+  "horas_fotos": 3,
+  "postgres": {
+    "host": "127.0.0.1",
+    "puerto": 5432,
+    "base": "escaner",
+    "usuario": "escaner",
+    "contrasena": "<la genera crear_base.py>"
+  }
+}
