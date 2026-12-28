@@ -220,6 +220,16 @@ def excel(request: Request) -> FileResponse:
                         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
 
+@router.get("/clientes")
+def clientes(request: Request) -> Response:
+    """Excel con los clientes que tienen nombre, número y SIM bien leídos (hecho al momento, siempre al día)."""
+    _sesion(request)
+    return Response(almacen.excel_clientes(almacen.REGISTRO),
+                    media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f'attachment; filename="clientes_{time.strftime("%Y-%m-%d")}.xlsx"',
+                             "Cache-Control": "no-store"})
+
+
 # ------------------------------------------------------------------ actividad
 
 _LINEA = re.compile(r"^(\d{4}-\d\d-\d\d) (\d\d:\d\d):\d\d\s+(\w+)\s+(\d{3})\s+[\d.]+ s\s+(este PC|internet|red local)\s*(.*)$")

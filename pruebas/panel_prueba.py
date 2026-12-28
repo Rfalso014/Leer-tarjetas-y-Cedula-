@@ -62,7 +62,7 @@ if not csv_ruta.exists():
                         nacionalidad=nacio if nom else "", fecha_vencimiento="02/05/2031" if nom else "",
                         pais_emisor=pais if tipo == "Pasaporte" else "", corregidos="apellidos" if i % 5 == 2 else "",
                         dudosos="fecha_vencimiento" if i % 7 == 3 else "", origen=random.choice(["internet", "red local", "este PC"]),
-                        pdf=str(pdf), iccid=f"89180000000000{i:05d}" if tipo == "SIM" else "")
+                        pdf=str(pdf), iccid=f"89180000000000{i:05d}" if i % 6 else "")
             filas.append(fila)
         for fila in reversed(filas):
             w.writerow([fila[k] for k, _ in almacen.COLUMNAS])

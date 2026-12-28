@@ -364,6 +364,7 @@ def _registrar(raiz: Path, fila: dict[str, str]) -> str:
             if nuevo:
                 w.writerow([t for _, t in COLUMNAS])
             w.writerow([fila[k] for k, _ in COLUMNAS])
+        _guardar_clientes(raiz)
         try:
             _excel(csv_ruta, xlsx_ruta)
         except PermissionError:
@@ -420,6 +421,96 @@ def _excel(csv_ruta: Path, xlsx_ruta: Path) -> None:
     temporal = xlsx_ruta.with_suffix(".tmp.xlsx")
     wb.save(temporal)
     temporal.replace(xlsx_ruta)
+
+
+# ------------------------------------------------------------------ Excel de clientes (solo lo bien leído)
+
+def _cliente(r: dict[str, str]) -> tuple[str, ...] | None:
+    """La fila del cliente (fecha, nombre, documento, número, SIM), o None si le falta alguno de los tres datos
+    (nombre, número y SIM) o alguno quedó dudoso sin que nadie lo corrigiera."""
+    r = {k: (v or "").strip() for k, v in r.items()}
+    dudosos = {x.strip() for x in r["dudosos"].split(",")}
+    if r["nombres"] and r["apellidos"]:
+        nombre, usados = f"{r['nombres']} {r['apellidos']}", {"nombres", "apellidos"}
+    else:
+        nombre, usados = r["nombre_completo"], {"nombre_completo"}
+    if r["tipo"].startswith("Cédula"):
+        documento, campo = "Cédula", "numero_cedula"
+        completo = len(re.sub(r"\D", "", r[campo])) == 11
+    elif r["tipo"] == "Pasaporte":
+        documento, campo = "Pasaporte", "numero_documento"
+        completo = bool(r[campo])
+    else:
+        return None
+    iccid = re.sub(r"\s", "", r["iccid"])
+    if not nombre or not completo or not re.fullmatch(r"89\d{17,18}", iccid) or dudosos & (usados | {campo, "iccid"}):
+        return None
+    return r["fecha_registro"][:16], nombre, documento, r[campo], iccid
+
+
+def excel_clientes(raiz: Path) -> bytes:
+    """El Excel con los clientes de registro.csv que tienen los tres datos bien leídos."""
+    import io
+
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    csv_ruta = raiz / "registro.csv"
+    filas: list[tuple[str, ...]] = []
+    if csv_ruta.exists():
+        with open(csv_ruta, newline="", encoding="utf-8-sig") as f:
+            for r in csv.DictReader(f):
+                cliente = _cliente({k: r.get(t) or "" for k, t in COLUMNAS})
+                if cliente:
+                    filas.append(cliente)
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Clientes"
+    ws.append(["Fecha", "Nombre completo", "Documento", "Cédula / N.º de pasaporte", "SIM (ICCID)"])
+    for c in ws[1]:
+        c.font = Font(name="Arial", size=11, bold=True, color="FFFFFF")
+        c.fill = PatternFill("solid", fgColor="1F3A5F")
+        c.alignment = Alignment(vertical="center")
+    ws.row_dimensions[1].height = 26
+    raya = Border(bottom=Side(style="thin", color="D6DBE1"))
+    for n, fila in enumerate(filas, start=2):
+        ws.row_dimensions[n].height = 20
+        for i, v in enumerate(fila, start=1):
+            c = ws.cell(n, i, v)
+            c.data_type = "s"            # siempre texto: ni fórmulas, ni los 19 números de la SIM redondeados
+            c.number_format = "@"
+            c.font = Font(name="Arial", size=11)
+            c.border = raya
+            c.alignment = Alignment(horizontal="left", vertical="center")
+    ancho_nombre = max((len(f[1]) for f in filas), default=0) * 1.3 + 2
+    for col, ancho in zip("ABCDE", (19, min(max(34, ancho_nombre), 60), 17, 30, 26)):
+        ws.column_dimensions[col].width = ancho
+    ws.freeze_panes = "A2"
+    ws.auto_filter.ref = ws.dimensions
+    ws.page_setup.orientation = "landscape"
+    ws.page_setup.paperSize = 9
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.page_setup.fitToHeight = 0
+    ws.print_title_rows = "1:1"
+    b = io.BytesIO()
+    wb.save(b)
+    return b.getvalue()
+
+
+def _guardar_clientes(raiz: Path) -> None:
+    """Rehace clientes.xlsx. Si está abierto en Excel no se puede: se pone al día en el siguiente envío o al arrancar."""
+    try:
+        temporal = raiz / "clientes.tmp.xlsx"
+        temporal.write_bytes(excel_clientes(raiz))
+        temporal.replace(raiz / "clientes.xlsx")
+    except Exception:  # noqa: BLE001 (este Excel nunca puede impedir un envío)
+        pass
+
+
+def actualizar_clientes() -> None:
+    """Al arrancar: crea clientes.xlsx o lo pone al día con lo que ya hay en el registro."""
+    if (REGISTRO / "registro.csv").exists():
+        with _cerrojo:
+            _guardar_clientes(REGISTRO)
 
 
 def ultimos(n: int = 15) -> list[dict[str, str]]:

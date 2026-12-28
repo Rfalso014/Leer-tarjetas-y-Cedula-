@@ -51,6 +51,7 @@ se lee con un gris que lo anula; aun así, lo mejor es fotografiar el documento 
   2026-12-18_082828_Cedula_nueva_PEREZ_JUAN_001-1234567-8.pdf   ← solo el PDF: fotos + datos
 <proyecto>\registro\
   registro.xlsx / registro.csv   ← una fila por cliente (solo en este PC)
+  clientes.xlsx                  ← solo nombre, cédula/pasaporte y SIM de los que se leyeron bien
 ```
 
 El teléfono no se queda con nada: al enviar (o descartar) se borran de la pantalla los datos, las fotos y la
@@ -77,6 +78,7 @@ python pruebas\probar_carpeta.py "C:\ruta\con\fotos"                         # l
 python pruebas\probar_mrz.py                                                  # MRZ (ejemplos ICAO)
 python pruebas\probar_sim.py "C:\ruta\foto_sim.jpg"                           # lector de SIM
 python pruebas\probar_guardado.py <foto documento> <foto SIM> <carpeta de prueba>   # PDF + Excel
+python pruebas\probar_clientes.py                                             # Excel de clientes
 python pruebas\simulador.py [carpeta de salida] [--rapido] [--tipos=cedula_nueva,pasaporte]
 ```
 

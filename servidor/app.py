@@ -411,7 +411,8 @@ async def _servir() -> None:
         uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=cfg["puerto_local"], log_level="warning")),
     ]
     basedatos.sincronizar_aparte()   # copia en PostgreSQL lo que falte
-    ocr.precalentar()            # el OCR queda abierto y listo: el primer escaneo no espera a que arranque
+    almacen.actualizar_clientes()    # Excel de clientes al día
+    ocr.precalentar()           # el OCR queda abierto y listo: el primer escaneo no espera a que arranque
     try:
         await asyncio.gather(*(s.serve() for s in servidores))
     finally:

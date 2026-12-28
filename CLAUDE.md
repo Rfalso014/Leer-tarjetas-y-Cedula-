@@ -53,7 +53,7 @@ web\
 pruebas\
   panel_prueba.py      Servidor del panel con 48 registros INVENTADOS (puerto 8091).
   simulador.py         Inventa cédulas/pasaportes, los «fotografía» como un móvil y mide aciertos.
-  probar_*.py          Pruebas sueltas del lector, la MRZ, la SIM y el guardado.
+  probar_*.py          Pruebas sueltas del lector, la MRZ, la SIM, el guardado y el Excel de clientes.
 ```
 
 Lo que **no** está en git (lo crea el programa o es privado): `servidor/config.json`, `servidor/certificado/`,
@@ -162,7 +162,7 @@ y el **panel del administrador está bloqueado** salvo que se active «Entrar al
 
 - Al **«Enviar»** van a la carpeta de envío **solo el PDF**. Fotos y datos temporales se borran del PC
   (`almacen.descartar`); las fichas no enviadas se borran a las `horas_fotos` horas.
-- En `registro\` (solo este PC): `registro.csv` (fuente de verdad), `registro.xlsx`, `pdf\` (copias de los PDF
+- En `registro\` (solo este PC): `registro.csv` (fuente de verdad), `registro.xlsx`, `clientes.xlsx` (solo los clientes con nombre, número de cédula/pasaporte y SIM bien leídos; se rehace del CSV en cada envío y al arrancar), `pdf\` (copias de los PDF
   para el panel; **se acumulan**, no se borran solas), `aprendizaje\`, `actividad.log`, `servidor.log`.
 - El panel identifica registros **por número de fila** en el cuerpo de un POST; **nunca** pone rutas, nombres ni
   términos de búsqueda en la URL.
